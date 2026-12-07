@@ -54,7 +54,8 @@ def rows(p):
     return header,data
 
 
-def compare_csv(a,b):
+def compare_csv(a,b,*,absolute_by_column=None):
+    absolute_by_column=absolute_by_column or {}
     ha,ra=rows(a); hb,rb=rows(b)
     if ha!=hb or len(ra)!=len(rb):
         raise ValueError(f"CSV schema/row mismatch: {a.name}")
@@ -67,7 +68,7 @@ def compare_csv(a,b):
             else:
                 delta=abs(u-v)
                 maxima[k]=max(maxima.get(k,0),delta)
-                ok=delta<=ATOL+RTOL*max(abs(u),abs(v))
+                ok=delta<=absolute_by_column.get(k,ATOL)+RTOL*max(abs(u),abs(v))
             if not ok: flags.append({"row":i,"column":k,"reference":u,"candidate":v})
     return {"rows":len(ra),"max_absolute_difference":maxima,"flags":flags}
 

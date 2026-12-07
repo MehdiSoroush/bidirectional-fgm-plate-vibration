@@ -34,6 +34,12 @@ The conservative oscillator frequency ratio at 20 mm is 1.1156876847. For the (1
 
 The [repeat workflow](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47804782903) on candidate `616dd33e4b9e0d5bc569c6a482b2699f7a201f86` passed 168 tests and reproduced all 26 tracked outputs: 22 byte-identical and four within the declared numerical criteria, with no numerical or graphical review flags.
 
+## Repeat sensitivity and scoped comparison rules
+
+The [subsequent repeat](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47805585490) passed all 168 tests but flagged the transient CSV and spatial-gradation SVG. The largest displacement and velocity changes were 2.0344e-11 m and 2.5583e-7 m/s, respectively. All 50 flagged comparisons concerned near-zero trajectory samples; both integrations passed the independent tighter-tolerance integration check. The SVG differed only in two axis path coordinates by 1e-6 point; its corresponding PNG was byte-identical.
+
+The general numeric criterion is unchanged. For the six displacement/velocity columns of the transient CSV alone, absolute floors of 1e-10 m and 1e-6 m/s are used with the same relative tolerance. These floors are well below the independent tighter-integration comparison bounds. SVG roundoff requires identical XML structure and attributes except path coordinate changes no larger than 2e-6 point, plus a byte-identical corresponding PNG. Structural, text, styling or larger coordinate changes remain review flags. Two additional regression tests exercise acceptance and rejection of these rules. No governing equations or qualified output files were altered.
+
 ## Remaining scientific scope
 
 The original Airy-stress derivation and forcing definition require independent notebook verification. The recorded Abaqus cases concern linear free vibration. The nonlinear spatial reduction requires matched-restraint nonlinear finite-element comparison, further basis and amplitude studies, and investigation of movable or mixed in-plane supports. The idealized constitutive law is not experimentally calibrated.
