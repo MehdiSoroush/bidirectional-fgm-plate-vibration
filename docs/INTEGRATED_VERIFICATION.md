@@ -42,6 +42,10 @@ The general numeric criterion is unchanged. For the six displacement/velocity co
 
 The [scoped repeat qualification](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47806519156) passed 170 tests and qualified all 26 outputs: 20 byte-identical, five within numerical criteria and one SVG coordinate-roundoff classification with an identical PNG counterpart. Both branch and pull-request platform checks passed.
 
+## Synchronized technical research report
+
+The expanded December 2026 report was typeset from the tracked Markdown, ten qualified scientific plots and seven original-report figures extracted from the archived October PDF (Git blob b2f1088ef1dca89535b971140dd941c0c1eb2537). The [final report build](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47807199252) used pinned source commit `57e9162c83568afb9ad385f458afcf7dded8d73d`, tree `a5eced10e1947c2d96703f0df351b1fef61e53ea`. Its preflight verified benchmark text, 16 pages and all 17 image bounds, with no missing-character warnings. The PDF and historical images were retrieved from artifact 16055100012, rendered for visual inspection and checked by hash before integration. The report SHA-256 is `cec11b1644660af1d698f718b90a608c384c626a2842126e5c00ef07e793d990`; Git blob `8584979c6844303b3fb658a05ce2e29b8e6f1fb1`. The seven extracted images are tracked so the Markdown renders independently. The archival PDF remains unchanged. The isolated build workflow is excluded from the integration tree.
+
 ## Remaining scientific scope
 
 The original Airy-stress derivation and forcing definition require independent notebook verification. The recorded Abaqus cases concern linear free vibration. The nonlinear spatial reduction requires matched-restraint nonlinear finite-element comparison, further basis and amplitude studies, and investigation of movable or mixed in-plane supports. The idealized constitutive law is not experimentally calibrated.
