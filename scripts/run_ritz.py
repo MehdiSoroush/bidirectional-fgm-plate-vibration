@@ -9,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--nmax', type=int, default=10)
     parser.add_argument('--quadrature', type=int, default=48)
-    parser.add_argument('--output', type=Path, default=Path('results/ritz_frequencies.csv'))
+    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1]/'results/ritz_frequencies.csv')
     args = parser.parse_args()
     rows = []
     for alpha, beta in [(0,0),(1,1),(5,5),(1,5),(5,1)]:

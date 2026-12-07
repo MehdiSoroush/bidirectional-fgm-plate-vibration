@@ -5,7 +5,8 @@ The model employs area-averaged constitutive properties, in contrast to the
 spatially resolved stiffness and inertia of the multi-term Ritz formulation.
 """
 from dataclasses import dataclass
-from math import pi
+from math import pi, isfinite
+from .material import _positive_integer, _finite_gradation
 
 
 @dataclass(frozen=True)
@@ -18,9 +19,9 @@ class AnalyticalMaterial:
     thickness: float = 0.04
 
     def __post_init__(self):
-        if min(self.e_ceramic, self.e_metal, self.rho_ceramic,
-               self.rho_metal, self.thickness) <= 0:
-            raise ValueError("Moduli, densities and thickness must be positive")
+        if any(not isfinite(v) or v <= 0 for v in (self.e_ceramic, self.e_metal,
+               self.rho_ceramic, self.rho_metal, self.thickness)):
+            raise ValueError("Moduli, densities and thickness must be finite and positive")
         if not -1.0 < self.nu < 0.5:
             raise ValueError("Invalid Poisson ratio for stable isotropic material")
 
@@ -40,12 +41,11 @@ def source_coefficients(alpha: float, beta: float, *, slenderness: float = 20.0,
     slenderness = a/h; aspect_ratio = b/a. The formulation uses integrated,
     area-averaged constitutive and inertia coefficients.
     """
-    if alpha < 0 or beta < 0:
-        raise ValueError("Gradation exponents must be nonnegative")
-    if slenderness <= 0 or aspect_ratio <= 0:
-        raise ValueError("Plate dimensions must be positive")
-    if any(isinstance(k, bool) or int(k) != k or k < 1 for k in (m, n)):
-        raise ValueError("m and n must be positive integers")
+    _finite_gradation(alpha, beta)
+    if not isfinite(slenderness) or not isfinite(aspect_ratio) or slenderness <= 0 or aspect_ratio <= 0:
+        raise ValueError("Slenderness and aspect ratio must be finite and positive")
+    _positive_integer(m, 'm')
+    _positive_integer(n, 'n')
 
     h, nu = material.thickness, material.nu
     a = slenderness * h
@@ -77,4 +77,6 @@ def source_coefficients(alpha: float, beta: float, *, slenderness: float = 20.0,
     q = (2*am**2*psi4 + 2*bn**2*psi3
          + (am**4/s11 + bn**4/s22)/16)
     q /= i0 * (1 + h**2*(am**2 + bn**2)/12)
+    if not isfinite(p) or not isfinite(q) or p <= 0 or q < 0:
+        raise FloatingPointError('Invalid analytical oscillator coefficients')
     return AnalyticalCoefficients(float(p), float(q))

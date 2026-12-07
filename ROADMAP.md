@@ -11,15 +11,15 @@
 - [x] Publish retained nodal Abaqus U3 datasets and report PDF as research assets
 - [x] Enable the nodal-data MAC regression tests in CI
 
-## v0.2 — Audited nonlinear analytical research
-- [ ] Complete symbolic review of the 2018–2020 Mathematica derivations
+## v0.2 — Nonlinear reduced-order research
+- [ ] Complete independent symbolic verification of the 2018–2020 Airy-stress derivations and archived forcing definition
 - [x] Inventory the eight notebooks and reconstruct active P/Q coefficient expressions
 - [ ] Re-execute and verify original nonlinear response calculations
 - [x] Reconstruct six P/Q coefficient sets in Python
 - [x] Integrate the source-form cubic ODE and verify energy and period
 - [x] Derive an independent spatially graded single-mode von Kármán membrane-energy reduction
 - [x] Implement and test immovable-edge in-plane relaxation, nonlinear stiffness and pressure gain
-- [ ] Independently compare trajectories with rerun Mathematica source
+- [ ] Compare reconstructed trajectories with independently re-executed Mathematica notebooks
 - [ ] Perform matched-restraint nonlinear Abaqus validation of the new variational ROM
 
 ## v1.0 — Extended nonlinear reduced-order framework

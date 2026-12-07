@@ -1,8 +1,8 @@
 """Shape metrics for matching mode-order-identified Abaqus U3 and Ritz fields."""
 import csv
 import numpy as np
-from .material import Plate
-from .ritz import evaluate_shape
+from .material import _normalized_coordinates
+from .ritz import evaluate_shape, _result_geometry
 
 
 def load_u3(path):
@@ -23,31 +23,37 @@ def load_u3(path):
     return a[:, 0], a[:, 1], a[:, 2]
 
 
-def mac(u, v):
-    """Unweighted nodal modal assurance criterion (sign invariant)."""
+def _unit_modes(u, v):
     u = np.asarray(u, dtype=float).ravel()
     v = np.asarray(v, dtype=float).ravel()
-    if u.shape != v.shape or not np.isfinite(u).all() or not np.isfinite(v).all():
+    if u.shape != v.shape or u.size == 0 or not np.isfinite(u).all() or not np.isfinite(v).all():
         raise ValueError('Invalid mode vector shapes/values')
-    den = np.dot(u, u)*np.dot(v, v)
-    if den <= 0:
-        raise ValueError('Zero-norm mode')
-    return float((np.dot(u, v)**2)/den)
+    def unit(a):
+        scale = np.max(np.abs(a))
+        if scale == 0:
+            raise ValueError('Zero-norm mode')
+        scaled = a/scale
+        return scaled/np.linalg.norm(scaled)
+    return unit(u), unit(v)
+
+
+def mac(u, v):
+    """Unweighted nodal modal assurance criterion (sign and scale invariant)."""
+    u, v = _unit_modes(u, v)
+    return float(np.clip(np.dot(u, v)**2, 0.0, 1.0))
 
 
 def shape_residual(u, v):
     """Relative L2 best-fit residual; equals sqrt(1 - MAC) for nonzero data."""
-    u = np.asarray(u, dtype=float)
-    v = np.asarray(v, dtype=float)
-    if np.dot(v, v) <= 0 or np.dot(u, u) <= 0:
-        raise ValueError('Zero-norm mode')
-    scale = np.dot(u, v)/np.dot(v, v)
-    return float(np.linalg.norm(u-scale*v)/np.linalg.norm(u))
+    u, v = _unit_modes(u, v)
+    return float(np.linalg.norm(u-np.dot(u, v)*v))
 
 
-def compare_to_ritz(csv_path, result, plate=Plate()):
+def compare_to_ritz(csv_path, result, plate=None):
+    plate = _result_geometry(result, plate)
     x, y, u = load_u3(csv_path)
-    one = np.sin(np.pi*x/plate.a)*np.sin(np.pi*y/plate.b)
+    X, Y = _normalized_coordinates(x, y, plate)
+    one = np.sin(np.pi*X)*np.sin(np.pi*Y)
     enriched = evaluate_shape(result, x, y, plate)
     return {
         'nodes': len(x),

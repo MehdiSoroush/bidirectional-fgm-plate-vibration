@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bidirectional-fgm-plate-vibration"
 version = "0.1.0"
-description = "Linear Ritz and Abaqus modal benchmarks for bidirectionally graded plates"
+description = "Linear vibration benchmarks and nonlinear reduced-order models for bidirectionally graded plates"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"]
