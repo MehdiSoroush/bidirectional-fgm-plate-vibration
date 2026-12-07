@@ -1,0 +1,97 @@
+name: Stage reviewed FGM results
+on:
+  push:
+    branches: [maintenance/stage-reviewed-fgm-results]
+    paths:
+      - .github/workflows/stage-reviewed-results.yml
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+jobs:
+  stage:
+    if: github.repository == 'MehdiSoroush/bidirectional-fgm-plate-vibration' && github.ref == 'refs/heads/maintenance/stage-reviewed-fgm-results'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: MehdiSoroush/bidirectional-fgm-plate-vibration
+      TARGET: 8b044855b50b9822a2a556b9eae03567bb2d4624
+      TREE: 03474e6a68ee0bc029686783688471acb2fcf635
+      BASE: 3c6cd8ca833ac23fc80f51c215586efd34624c06
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirm pinned qualified source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$TARGET"
+          test "$(git rev-parse HEAD^^{tree})" = "$TREE"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/stage-reviewed-results.yml"
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          gh api "repos/$REPO/pulls/5" | jq -e --arg target "$TARGET" '.head.sha == $target and .state == "open"'
+          gh api "repos/$REPO/actions/runs/47803750897" | jq -e --arg target "$TARGET" '.head_sha == $target and .status == "completed" and .conclusion == "success"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fgm-reproducibility-47803750897
+          run-id: 47803750897
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reviewed-fgm
+      - name: Verify manifest and copy reviewed outputs
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"reviewed-fgm"
+          candidate=root/"bidirectional-fgm-plate-vibration/bidirectional-fgm-plate-vibration"
+          record=candidate/"reproducibility"
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert (record/"commit.txt").read_text().strip()=="3002a7dc18d76b0811ebe6376e35c3b756e9ca3c"
+          assert (record/"tree.txt").read_text().strip()==os.environ["TREE"]
+          assert sha(record/"qualification.json")=="57b8adf7af2b1f19ec03b93b9aaf9f90d5816bc65f3571511f9e2dcf92e52729"
+          q=json.loads((record/"qualification.json").read_text())
+          assert len(q["immutable_input_sha256"])==11
+          for name,digest in q["immutable_input_sha256"].items():
+              assert sha(Path("data")/name)==digest
+          assert all(not x["flags"] for c in q["comparisons"].values() for x in c.values())
+          assert len(q["outputs"])==25
+          expected={e["path"] for e in q["outputs"]}
+          assert expected=={p.relative_to(candidate/"results").as_posix() for p in (candidate/"results").rglob("*") if p.is_file()}
+          original={p.relative_to(Path("results")).as_posix() for p in Path("results").rglob("*") if p.is_file()}
+          assert original=={e["path"] for e in q["outputs"] if "published_sha256" in e}
+          for e in q["outputs"]:
+              rel=Path(e["path"])
+              assert not rel.is_absolute() and ".." not in rel.parts and rel.suffix in (".csv",".png",".svg")
+              dest=Path("results")/rel
+              src=candidate/"results"/rel
+              assert sha(src)==e["sha256"]
+              if "published_sha256" in e:
+                  assert sha(dest)==e["published_sha256"]
+              else:
+                  assert not dest.exists()
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src,dest)
+              assert sha(dest)==e["sha256"]
+          spatial=Path("data/reference/spatial_nonlinear_immovable.csv")
+          assert sha(spatial)==sha(root/"_temp/fgm-published"/spatial)
+          assert sha(candidate/spatial)==q["spatial_sha256"]
+          shutil.copyfile(candidate/spatial,spatial)
+          assert sha(spatial)==q["spatial_sha256"]
+          print("Verified 25 generated results, spatial table and 11 immutable source files")
+          PY
+      - name: Commit only reviewed outputs
+        run: |
+          set -euo pipefail
+          git add -- results/ data/reference/spatial_nonlinear_immovable.csv
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines()
+          assert len(paths)==26,paths
+          assert all(p.startswith("results/") or p=="data/reference/spatial_nonlinear_immovable.csv" for p in paths)
+          print("Staged exactly 26 reviewed output files")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage hash-verified graded plate results"
+          git push origin HEAD:refs/heads/maintenance/stage-reviewed-fgm-results
