@@ -1,0 +1,30 @@
+name: Archive published FGM report
+on:
+  push:
+    branches: [audit/published-report-inspection]
+    paths:
+      - .github/workflows/archive-published-report.yml
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c6cd8ca833ac23fc80f51c215586efd34624c06
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "3c6cd8ca833ac23fc80f51c215586efd34624c06"
+          mkdir -p provenance
+          git rev-parse HEAD > provenance/commit.txt
+          git ls-tree HEAD docs/FGM_Independent_Technical_Research_Report.pdf > provenance/blob.txt
+          sha256sum docs/FGM_Independent_Technical_Research_Report.pdf > provenance/sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: published-fgm-report
+          path: |
+            docs/FGM_Independent_Technical_Research_Report.pdf
+            provenance/
+          if-no-files-found: error
+          retention-days: 30
