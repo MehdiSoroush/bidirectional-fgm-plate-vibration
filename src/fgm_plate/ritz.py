@@ -1,13 +1,13 @@
 """Classical Kirchhoff--Love Rayleigh--Ritz solution, linear free vibration.
 
 The sine basis enforces w=0 on the edges; it does not impose in-plane
-membrane constraints. Do not interpret this as a nonlinear plate solver.
+membrane constraints; the formulation addresses linear free vibration.
 """
 from dataclasses import dataclass
 import numpy as np
 from scipy.linalg import eigh
 from numpy.polynomial.legendre import leggauss
-from .material import Plate, properties
+from .material import Plate, properties, _positive_integer, _finite_gradation, _normalized_coordinates
 
 
 @dataclass
@@ -19,19 +19,22 @@ class RitzResult:
     coefficients: np.ndarray
     K: np.ndarray
     M: np.ndarray
+    plate: Plate = Plate()
 
     @property
     def relative_coefficients(self):
         first = self.coefficients[self.modes.index((1, 1))]
-        if abs(first) < 1e-14:
+        scale = np.max(np.abs(self.coefficients))
+        if not np.isfinite(scale) or scale == 0 or abs(first) <= 1e-14*scale:
             raise ValueError('First-mode coefficient is essentially zero')
         return self.coefficients / first
 
 
 def matrices(alpha, beta, nmax=10, quadrature=48, plate=Plate()):
     """Integrate symmetric plate stiffness/mass using tensor Gauss quadrature."""
-    if nmax < 1 or quadrature < 4:
-        raise ValueError('Invalid basis size or quadrature order')
+    _finite_gradation(alpha, beta)
+    _positive_integer(nmax, 'nmax')
+    _positive_integer(quadrature, 'quadrature', max(4, nmax))
     pts, wt = leggauss(quadrature)
     x, wx = (pts + 1) / 2, wt / 2
     y, wy = (pts + 1) / 2, wt / 2
@@ -59,24 +62,35 @@ def matrices(alpha, beta, nmax=10, quadrature=48, plate=Plate()):
          + plate.nu*((XX*d) @ YY.T + (YY*d) @ XX.T)
          + 2*(1-plate.nu)*(XY*d) @ XY.T)
     M = (P*mass) @ P.T
+    if not np.isfinite(K).all() or not np.isfinite(M).all():
+        raise FloatingPointError('Nonfinite Ritz stiffness or mass')
     return (K+K.T)/2, (M+M.T)/2, modes
 
 
 def solve(alpha, beta, nmax=10, quadrature=48, plate=Plate()):
     K, M, modes = matrices(alpha, beta, nmax=nmax, quadrature=quadrature, plate=plate)
     eigenvalues, vec = eigh(K, M, subset_by_index=[0, 0], check_finite=True)
-    if eigenvalues[0] <= 0:
-        raise ValueError('Nonpositive eigenvalue')
+    if not np.isfinite(eigenvalues[0]) or eigenvalues[0] <= 0:
+        raise ValueError('Nonpositive or nonfinite eigenvalue')
     return RitzResult(alpha, beta, np.sqrt(eigenvalues[0])/(2*np.pi),
-                      modes, vec[:, 0].copy(), K, M)
+                      modes, vec[:, 0].copy(), K, M, plate)
 
 
-def evaluate_shape(result, x, y, plate=Plate()):
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    shape = np.zeros(np.broadcast_shapes(x.shape, y.shape), dtype=float)
+def _result_geometry(result, plate=None):
+    if plate is None:
+        return result.plate
+    if (plate.a, plate.b) != (result.plate.a, result.plate.b):
+        raise ValueError('Evaluation geometry differs from the solved Ritz geometry')
+    return plate
+
+
+def evaluate_shape(result, x, y, plate=None):
+    """Evaluate the Ritz mode on its solved physical domain."""
+    plate = _result_geometry(result, plate)
+    X, Y = _normalized_coordinates(x, y, plate)
+    shape = np.zeros(X.shape, dtype=float)
     for (m, n), c in zip(result.modes, result.coefficients):
-        shape += c*np.sin(m*np.pi*x/plate.a)*np.sin(n*np.pi*y/plate.b)
+        shape += c*np.sin(m*np.pi*X)*np.sin(n*np.pi*Y)
     return shape
 
 
