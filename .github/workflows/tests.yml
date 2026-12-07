@@ -17,3 +17,5 @@ jobs:
         run: python -m pip install -e '.[test]'
       - name: Test scientific benchmarks
         run: python -m pytest -ra -q
+      - name: Evaluate all recorded Abaqus displacement benchmarks
+        run: python scripts/compare_fem.py --output /tmp/fgm-modal-comparison.csv

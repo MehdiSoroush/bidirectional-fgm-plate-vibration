@@ -16,7 +16,7 @@ Export a selected U3 eigenmode to CSV:
 
     abaqus python abaqus/export_u3_abaqus2021.py Job.odb 2 mode_11_n40.csv
 
-The exported CSV has columns instance,node,x,y,z,u3. The modal-comparison script **scripts/compare_fem.py** reads the displacement datasets in **data/abaqus_u3/**.
+The exporter requires a unique frequency frame and a complete nodal displacement field. For databases containing multiple steps or instances, select the frequency step and plate instance explicitly using `--step FREQUENCY --instance PART-1-1` (substitute the actual names). Duplicate or missing displacement nodes, nonfinite values and zero-U3 modes are rejected. The exported CSV has columns instance,node,x,y,z,u3. The modal-comparison script `scripts/compare_fem.py` checks all five recorded displacement datasets in `data/abaqus_u3/` for complete structured meshes, planar coordinates and normalized edge restraint, and evaluates their modal correlation against the 10×10 Ritz solution. `--output PATH` writes an optional comparison table. Recorded Abaqus frequencies are read from the reference tables; no new licensed solution is implied.
 
 **Boundary conditions:** U3=0 along all edges, minimal in-plane pins to remove rigid-body modes. These restraints are intended for the documented *linear* vibration benchmark. They should not be reused unchanged for nonlinear von Kármán membrane modelling.
 
