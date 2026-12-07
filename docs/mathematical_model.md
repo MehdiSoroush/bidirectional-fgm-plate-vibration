@@ -15,7 +15,7 @@ E(x,y)=E_m+(E_c-E_m)V_c(x,y),\qquad
 \rho(x,y)=\rho_m+(\rho_c-\rho_m)V_c(x,y).
 $$
 
-The properties are $E_c=380$ GPa, $E_m=70$ GPa, $\rho_c=3800$ kg/m3, $\rho_m=2700$ kg/m3, and $\nu=0.30$. The $(0,0)$ case is homogeneous ceramic. These constitutive assumptions are idealized, not experimentally calibrated.
+The properties are $E_c=380$ GPa, $E_m=70$ GPa, $\rho_c=3800$ kg/m³, $\rho_m=2700$ kg/m³, and $\nu=0.30$. The $(0,0)$ case is homogeneous ceramic. These constitutive assumptions are idealized, not experimentally calibrated.
 
 ## Kirchhoff–Love Ritz approximation
 
@@ -66,4 +66,4 @@ $$
 \operatorname{MAC}(u,v)=\frac{(u^Tv)^2}{(u^Tu)(v^Tv)}.
 $$
 
-For best-fit scale $c=(u^Tv)/(v^Tv)$, the relative L2 residual is $\|u-cv\|_2/\|u\|_2$. A MAC near unity indicates strong correlation of the sampled linear displacement fields. Nonlinear stiffness and response require independent checks.
+For best-fit scale $c=(u^Tv)/(v^Tv)$, the relative L2 residual is $\|u-cv\|_2/\|u\|_2$. For nonzero real vectors, the residual equals $\sqrt{1-\operatorname{MAC}}$. The correlation is unweighted over nodal samples and is insensitive to sign and overall scale. A MAC near unity indicates agreement of the sampled linear transverse displacement fields; it does not establish frequency accuracy or nonlinear response.

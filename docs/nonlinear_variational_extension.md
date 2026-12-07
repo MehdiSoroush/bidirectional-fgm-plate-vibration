@@ -30,7 +30,7 @@ The spatial plane-stress membrane stiffness is
 \begin{bmatrix}1&\nu&0\\ \nu&1&0\\ 0&0&(1-\nu)/2\end{bmatrix}.
 \]
 
-Let \(u,v=q^2\,\mathbf N(x,y)\mathbf z\), using independent double-sine bases for each in-plane component; this satisfies u=v=0 on the boundary. Then
+Let \([u,v]^T=q^2\,\mathbf N(x,y)\mathbf z\), using independent double-sine bases for each in-plane component; this satisfies u=v=0 on the boundary. Then
 
 \[
 \boldsymbol\epsilon_m=q^2(\mathbf B\mathbf z+\mathbf g),\qquad
@@ -71,7 +71,7 @@ Consequently,
 M\ddot q+K_bq+2Cq^3=0,\qquad P=K_b/M,\quad Q=2C/M.
 \]
 
-For a *spatially uniform physical pressure* \(p(t)\), the new model's forcing projection is
+For a spatially uniform physical pressure \(p(t)\), the spatial reduction has the forcing projection
 
 \[
 \ddot q+Pq+Qq^3=p(t)\,
@@ -101,7 +101,7 @@ The test suite verifies homogeneous plate frequencies, coordinate-swap symmetry,
 
 For gradation (1,1), the 10×10 transverse mode gives Q=7.35968×10⁹ at one in-plane term per direction, decreasing to Q=5.45674×10⁹ with eight terms per direction. Higher-order in-plane refinement and alternate boundary conditions remain relevant.
 
-To regenerate the numerical CSV and figures, execute:
+The numerical table, in-plane convergence data and PNG/SVG figures are regenerated with:
 
 ~~~bash
 python scripts/sweep_spatial_nonlinear.py
@@ -118,8 +118,8 @@ Source: src/fgm_plate/nonlinear_membrane.py. Data: data/reference/spatial_nonlin
 4. Include additional transverse modes and nonlinear modal interaction as needed.
 5. Independently verify the 2018–2020 Airy-stress derivations and forcing conventions.
 
-The current results comprise analytical derivations, reduced-order simulations, and numerical regression checks. Validation against geometrically nonlinear Abaqus solutions remains outstanding.
+The verification scope comprises the stated variational formulation and reduced-order numerical benchmarks. The in-plane relaxation is restricted to the specified trial spaces; convergence of the cubic coefficient with respect to further transverse and in-plane enrichment has not been established for all gradations.
 
 ## Background
 
-M. Amabili, “Nonlinear vibrations of rectangular plates with different boundary conditions: theory and experiments,” *Computers & Structures* 82 (2004), 2587–2605. DOI: 10.1016/j.compstruc.2004.03.077. The present computational reduction and numerical results were independently developed.
+M. Amabili, “Nonlinear vibrations of rectangular plates with different boundary conditions: theory and experiments,” *Computers & Structures* 82 (2004), 2587–2605. [DOI: 10.1016/j.compstruc.2004.03.077](https://doi.org/10.1016/j.compstruc.2004.03.077). The reference establishes the relevance of support conditions to nonlinear plate dynamics; its experimental results are not validation data for the present graded-plate model.
