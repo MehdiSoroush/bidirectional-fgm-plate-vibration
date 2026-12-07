@@ -190,7 +190,7 @@ $$
 
 For fixed geometry and Poisson ratio the area-averaged material parameters cancel. For the square baseline $Q/P=822.65625\,\mathrm{m}^{-2}$. The six recorded coefficient pairs below are reproduced by the Python reconstruction within the declared regression tolerance (relative $3\times10^{-6}$). This algebraic check does not independently establish the original Airy stress solution or its restraints.
 
-| $a/h$ | $b/a$ | $(\alpha,\beta)$ | Recorded $P$ ($10^6$ s⁻²) | Recorded $Q$ ($10^9$ m⁻²s⁻²) |
+| $a/h$ | $b/a$ | $(\alpha,\beta)$ | Recorded $P$ ($10^6\,\mathrm{s}^{-2}$) | Recorded $Q$ ($10^9\,\mathrm{m}^{-2}\mathrm{s}^{-2}$) |
 |--:|--:|:--|--:|--:|
 | 20 | 1 | (0,0) | 13.8808 | 11.4191 |
 | 20 | 1 | (1,0) | 9.60979 | 7.90555 |
@@ -296,7 +296,7 @@ Numerical tests compare this energy expression, homogeneous mass, bending stiffn
 
 The benchmark uses ten transverse sine functions per direction, eight in-plane functions per direction and per displacement component, and 48-point quadrature in each coordinate.
 
-| Gradation | $f$ (Hz) | $Q$ ($10^9$ m⁻²s⁻²) | $Q/P$ (m⁻²) | Relaxation (%) |
+| Gradation | $f$ (Hz) | $Q$ ($10^9\,\mathrm{m}^{-2}\mathrm{s}^{-2}$) | $Q/P$ ($\mathrm{m}^{-2}$) | Relaxation (%) |
 |:--|--:|--:|--:|--:|
 | (0,0) | 594.18074 | 11.52876 | 827.153 | 29.42 |
 | (1,0) | 477.31102 | 7.64476 | 849.965 | 28.90 |
@@ -305,7 +305,7 @@ The benchmark uses ten transverse sine functions per direction, eight in-plane f
 | (5,1) | 334.65096 | 3.50175 | 792.030 | 32.48 |
 | (5,5) | 316.53602 | 3.09578 | 782.644 | 29.96 |
 
-Relaxation is $100(1-C/C_0)$. For (1,1), enrichment from one to eight in-plane terms per direction decreases $Q$ from $7.359684257\times10^9$ to $5.456737605\times10^9$ m⁻²s⁻², a 25.86% reduction. The minimized energy decreases monotonically over this investigated sequence; arbitrary-gradation convergence is not established.
+Relaxation is $100(1-C/C_0)$. For (1,1), enrichment from one to eight in-plane terms per direction decreases $Q$ from $7.359684257\times10^9$ to $5.456737605\times10^9$ $\mathrm{m}^{-2}\mathrm{s}^{-2}$, a 25.86% reduction. The minimized energy decreases monotonically over this investigated sequence; arbitrary-gradation convergence is not established.
 
 ![Comparison of the spatial and historical area-averaged cubic-to-linear ratios.](../results/figures/nonlinear_spatial_gradation.png){width=90%}
 
@@ -317,7 +317,7 @@ The spatial model's ratio varies with gradation. The two reductions differ in ma
 
 The numerical software includes the graded material law, symmetric linear Ritz matrices, nodal correlation, historical coefficient reconstruction, cubic oscillator and spatial membrane condensation. The Abaqus input generator assigns centroid properties, and the ODB exporter requires complete, unambiguous nodal U3 fields. Its data contract is tested using stand-in ODB objects; no new licensed solver execution is claimed.
 
-The integrated qualification passed 168 regression tests and regenerated 26 output files (five result CSVs, ten PNG/SVG figure pairs and the spatial coefficient table). Eleven recorded source files were unchanged by SHA-256. A strict repeat reproduced 22 files byte-for-byte and four within the declared numerical criteria, with no review flags. The run records are in the [integrated verification record](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/blob/main/docs/INTEGRATED_VERIFICATION.md).
+The integrated qualification passed 168 regression tests and regenerated 26 output files (five result CSVs, ten PNG/SVG figure pairs and the spatial coefficient table). Eleven recorded source files were unchanged by SHA-256. A strict repeat reproduced 22 files byte-for-byte and four within the declared numerical criteria. After two additional comparison-rule regression tests, the 170-test suite passed and all 26 outputs were qualified: 20 byte-identical, five within numerical criteria and one SVG with negligible path-coordinate roundoff and an identical PNG counterpart. The run records are in the [integrated verification record](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/blob/main/docs/INTEGRATED_VERIFICATION.md).
 
 Use Python 3.12.16 and the recorded constraints for numerical regeneration:
 

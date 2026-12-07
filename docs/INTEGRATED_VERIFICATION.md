@@ -40,6 +40,8 @@ The [subsequent repeat](https://github.com/MehdiSoroush/bidirectional-fgm-plate-
 
 The general numeric criterion is unchanged. For the six displacement/velocity columns of the transient CSV alone, absolute floors of 1e-10 m and 1e-6 m/s are used with the same relative tolerance. These floors are well below the independent tighter-integration comparison bounds. SVG roundoff requires identical XML structure and attributes except path coordinate changes no larger than 2e-6 point, plus a byte-identical corresponding PNG. Structural, text, styling or larger coordinate changes remain review flags. Two additional regression tests exercise acceptance and rejection of these rules. No governing equations or qualified output files were altered.
 
+The [scoped repeat qualification](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47806519156) passed 170 tests and qualified all 26 outputs: 20 byte-identical, five within numerical criteria and one SVG coordinate-roundoff classification with an identical PNG counterpart. Both branch and pull-request platform checks passed.
+
 ## Remaining scientific scope
 
 The original Airy-stress derivation and forcing definition require independent notebook verification. The recorded Abaqus cases concern linear free vibration. The nonlinear spatial reduction requires matched-restraint nonlinear finite-element comparison, further basis and amplitude studies, and investigation of movable or mixed in-plane supports. The idealized constitutive law is not experimentally calibrated.

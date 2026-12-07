@@ -10,7 +10,7 @@
 - Added reproducible 10×10 Ritz / 8×8 membrane benchmark data and regression tests.
 - Documented source-equation rotary-inertia and forcing-normalization consistency checks.
 - Strengthened input validation, modal geometry and Abaqus export integrity; verified all five retained nodal fields.
-- Added independent coefficient algebra, pressure projection and complete numerical regeneration, with 168 regression tests.
+- Added independent coefficient algebra, pressure projection and complete numerical regeneration, with 170 regression tests.
 - Expanded the technical research report and retained the October 2026 edition.
 - Native Mathematica re-execution and matched-restraint nonlinear finite-element verification remain outstanding.
 
