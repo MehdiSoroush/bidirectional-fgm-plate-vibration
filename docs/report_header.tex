@@ -1,0 +1,21 @@
+\usepackage{titlesec,fancyhdr,caption,float}
+\definecolor{researchteal}{HTML}{146C68}
+\definecolor{researchdark}{HTML}{173D3B}
+\titleformat{\section}{\Large\bfseries\color{researchteal}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{researchdark}}{\thesubsection}{.6em}{}
+\captionsetup{font=small,labelfont={bf,color=researchteal},justification=raggedright,singlelinecheck=false}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{researchteal}\textsf{BIDIRECTIONAL FGM PLATES}}
+\fancyhead[R]{\small\color{researchdark}\textsf{MEHDI SOROUSH}}
+\fancyfoot[L]{\small\color{researchteal}\textsf{Technical research report | December 2026}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\small\color{researchteal}\textsf{Technical research report | December 2026}}\fancyfoot[R]{\small\thepage}}
+\setkeys{Gin}{keepaspectratio}
+\floatplacement{figure}{H}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{10pt}
+\raggedbottom

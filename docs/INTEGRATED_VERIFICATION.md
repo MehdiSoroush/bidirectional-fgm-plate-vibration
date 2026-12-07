@@ -30,6 +30,10 @@ The maximum velocity differences were 2.972e-6, 2.060e-6 and 2.482e-5 m/s, respe
 
 The conservative oscillator frequency ratio at 20 mm is 1.1156876847. For the (1,1) spatial case, increasing the in-plane terms per direction from one to eight reduces Q from 7.359684257e9 to 5.456737605e9 m^-2 s^-2 (25.86%). The relaxed membrane energy is monotonically nonincreasing over this sequence. The final value matches the six-case spatial table; convergence for arbitrary gradations and amplitudes is not established.
 
+## Strict repeat regeneration
+
+The [repeat workflow](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47804782903) on candidate `616dd33e4b9e0d5bc569c6a482b2699f7a201f86` passed 168 tests and reproduced all 26 tracked outputs: 22 byte-identical and four within the declared numerical criteria, with no numerical or graphical review flags.
+
 ## Remaining scientific scope
 
 The original Airy-stress derivation and forcing definition require independent notebook verification. The recorded Abaqus cases concern linear free vibration. The nonlinear spatial reduction requires matched-restraint nonlinear finite-element comparison, further basis and amplitude studies, and investigation of movable or mixed in-plane supports. The idealized constitutive law is not experimentally calibrated.

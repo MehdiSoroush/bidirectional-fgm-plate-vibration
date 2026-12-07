@@ -2,7 +2,7 @@
 
 **Mehdi Soroush** · Computational Solid Mechanics and Structural Dynamics  
 **Research:** 2018–2020 · **Computational development and verification:** 2026  
-**Package:** v0.1.0 · nonlinear research extension under development
+**Package:** v0.2.0 · linear and nonlinear reduced-order models
 
 ## Overview
 
@@ -127,7 +127,7 @@ python -m pip install -e ".[test]"
 python -m pytest -q
 
 python scripts/run_ritz.py
-python scripts/compare_fem.py
+python scripts/compare_fem.py --output results/abaqus_modal_comparison.csv
 python scripts/make_figures.py
 python scripts/reproduce_nonlinear_transients.py
 python scripts/sweep_spatial_nonlinear.py
@@ -162,7 +162,7 @@ docs/                Mathematical formulations and technical report
 .github/workflows/   Continuous integration on Python 3.11 and 3.12
 ~~~
 
-The [November 2026 technical research report](docs/FGM_Independent_Technical_Research_Report.pdf) documents the analytical study and linear verification. The subsequent spatially graded nonlinear reduction and equation-consistency analysis are documented separately.
+The [technical research report (PDF)](docs/FGM_Independent_Technical_Research_Report.pdf) and [report source](docs/TECHNICAL_REPORT.md) cover the historical analytical study, linear benchmarks and nonlinear reductions. The [October 2026 archival edition](docs/archive/FGM_Independent_Technical_Research_Report_2026-10.pdf) is retained. The [integrated verification record](docs/INTEGRATED_VERIFICATION.md) documents reproducibility. Use the pinned constraints for exact-environment regeneration; the report can be rebuilt with `python scripts/build_technical_report.py` (Pandoc, XeLaTeX and PyMuPDF).
 
 ## Citation and license
 
