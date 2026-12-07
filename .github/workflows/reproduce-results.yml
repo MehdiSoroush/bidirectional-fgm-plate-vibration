@@ -8,6 +8,7 @@ on:
       - 'data/**'
       - 'results/**'
       - 'pyproject.toml'
+      - 'requirements-reproducibility.txt'
       - '.github/workflows/reproduce-results.yml'
   workflow_dispatch:
 permissions:
@@ -30,10 +31,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - name: Record environment and test integrated code
         run: |
-          python -m pip install -e ".[test]"
+          python -m pip install -c requirements-reproducibility.txt -e ".[test]"
           mkdir -p reproducibility
           git rev-parse HEAD > reproducibility/commit.txt
           git rev-parse HEAD^{tree} > reproducibility/tree.txt
@@ -46,6 +47,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fgm-published" "$RUNNER_TEMP/fgm-control"
           git archive "$BASE_COMMIT" | tar -x -C "$RUNNER_TEMP/fgm-published"
           git archive "$BASE_COMMIT" | tar -x -C "$RUNNER_TEMP/fgm-control"
+          mkdir -p "$RUNNER_TEMP/fgm-tracked"
+          git archive HEAD results data/reference/spatial_nonlinear_immovable.csv | tar -x -C "$RUNNER_TEMP/fgm-tracked"
           rm -rf "$RUNNER_TEMP/fgm-control/results" "$GITHUB_WORKSPACE/results"
       - name: Regenerate original and integrated numerical outputs
         shell: bash
@@ -70,6 +73,9 @@ jobs:
       - name: Qualify numerical data and inventory
         run: |
           python scripts/qualify_generated_results.py --published "$RUNNER_TEMP/fgm-published" --control "$RUNNER_TEMP/fgm-control" --candidate "$GITHUB_WORKSPACE" --report reproducibility/qualification.json
+      - name: Verify committed result inventory
+        run: |
+          python scripts/compare_tracked_results.py --reference "$RUNNER_TEMP/fgm-tracked" --candidate "$GITHUB_WORKSPACE" --report reproducibility/tracked-comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,6 +84,7 @@ jobs:
             results/
             data/reference/spatial_nonlinear_immovable.csv
             reproducibility/
+            ${{ runner.temp }}/fgm-tracked/
             ${{ runner.temp }}/fgm-published/results/
             ${{ runner.temp }}/fgm-published/data/reference/spatial_nonlinear_immovable.csv
             ${{ runner.temp }}/fgm-control/results/
