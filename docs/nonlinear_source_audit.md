@@ -71,13 +71,13 @@ The exact reduced-ODE period is checked against a numerically integrated quarter
 
 ## Reproduction
 
-Install dependencies and run tests, then run **python scripts/reproduce_nonlinear_transients.py**. That script generates reconstructed time-response and free-frequency PNGs in the results/figures directory.
+Install dependencies and run tests, then run **python scripts/reproduce_nonlinear_transients.py**. The script exports the 0–30 ms DOP853 displacement and velocity histories and the conservative frequency-ratio data as CSV files under `results/`. The transient plot displays the first 8 ms; both plots are exported in PNG and SVG formats. These are reconstructed ODE responses, not recovered Mathematica trajectories.
 
 ## Open verification questions
 
 1. Re-execute the 2018–2020 Mathematica notebooks and compare the time-history arrays numerically.
 2. Independently verify the von Kármán/Airy reduction and physical forcing projection.
-3. Develop spatially resolved nonlinear coefficients and membrane-consistent boundary conditions.
+3. Extend the existing spatial variational reduction to additional membrane boundary conditions.
 4. Assess nonlinear modal truncation and amplitude validity.
 5. Build geometrically nonlinear Abaqus benchmarks and compare them independently.
 
