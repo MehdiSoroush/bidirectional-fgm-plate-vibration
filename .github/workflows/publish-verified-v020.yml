@@ -1,0 +1,76 @@
+name: Publish verified FGM v0.2.0
+on:
+  push:
+    branches: [maintenance/publish-v020]
+    paths:
+      - .github/workflows/publish-verified-v020.yml
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+concurrency:
+  group: publish-verified-v020
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'MehdiSoroush/bidirectional-fgm-plate-vibration' && github.ref == 'refs/heads/maintenance/publish-v020'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: MehdiSoroush/bidirectional-fgm-plate-vibration
+      TARGET: 187452bd7d467be6cd4c47e690ad5306afa9c26a
+      TREE: 5245e64c30cbbebfacf55dac149f656c76b352e5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 187452bd7d467be6cd4c47e690ad5306afa9c26a
+          persist-credentials: false
+      - name: Verify pinned release tree and qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git rev-parse HEAD:docs/FGM_Independent_Technical_Research_Report.pdf)" = "8584979c6844303b3fb658a05ce2e29b8e6f1fb1"
+          test "$(git rev-parse HEAD:docs/archive/FGM_Independent_Technical_Research_Report_2026-10.pdf)" = "b2f1088ef1dca89535b971140dd941c0c1eb2537"
+          gh api "repos/$REPO/commits/$GITHUB_SHA" | jq -e --arg target "$TARGET" '
+            (.parents | length) == 1 and .parents[0].sha == $target and
+            (.files | length) == 1 and .files[0].filename == ".github/workflows/publish-verified-v020.yml" and .files[0].status == "added"'
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$TARGET"
+          gh api "repos/$REPO/pulls/5" | jq -e --arg target "$TARGET" '.merged == true and .merge_commit_sha == $target and .head.sha == "5c52ccb006c1b0104d36cb2b815d0cdd8d75bb17"'
+          gh api "repos/$REPO/actions/runs/47808241076" | jq -e --arg target "$TARGET" '.head_sha == $target and .event == "push" and .status == "completed" and .conclusion == "success"'
+          gh api "repos/$REPO/actions/runs/47808241076/jobs" | jq -e '.total_count == 2 and all(.jobs[]; .status == "completed" and .conclusion == "success")'
+          gh api "repos/$REPO/actions/runs/47807804240" | jq -e '.head_sha == "5c52ccb006c1b0104d36cb2b815d0cdd8d75bb17" and .status == "completed" and .conclusion == "success"'
+          gh api "repos/$REPO/git/matching-refs/tags/v0.2.0" | jq -e 'all(.[]; .ref != "refs/tags/v0.2.0")'
+          gh api --paginate "repos/$REPO/releases?per_page=100" | jq -se 'add | all(.[]; .tag_name != "v0.2.0")'
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+          assert tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"] == "0.2.0"
+          assert "version: 0.2.0" in Path("CITATION.cff").read_text()
+          target, repo = os.environ["TARGET"], os.environ["REPO"]
+          notes = Path("docs/RELEASE_NOTES_0.2.0.md").read_text()
+          notes = notes.replace("(INTEGRATED_VERIFICATION.md)", f"(https://github.com/{repo}/blob/{target}/docs/INTEGRATED_VERIFICATION.md)")
+          notes += "\n## Final release qualification\n\n"
+          notes += "The [final regeneration workflow](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47807804240) passed 170 regression tests and qualified all 26 generated files: 22 byte-identical and four within the documented numerical criteria, without unresolved comparison flags. Both [post-merge platform verification jobs](https://github.com/MehdiSoroush/bidirectional-fgm-plate-vibration/actions/runs/47808241076) passed on the exact release commit.\n\n"
+          notes += f"[Revised technical research report (PDF)](https://github.com/{repo}/blob/{target}/docs/FGM_Independent_Technical_Research_Report.pdf)\n\n"
+          notes += f"[Original October 2026 archival report](https://github.com/{repo}/blob/{target}/docs/archive/FGM_Independent_Technical_Research_Report_2026-10.pdf)\n"
+          (Path(os.environ["RUNNER_TEMP"])/"release-v020.md").write_text(notes,encoding="utf-8")
+          PY
+      - name: Publish exact qualified commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$TARGET"
+          gh api --method POST "repos/$REPO/git/refs" -f ref=refs/tags/v0.2.0 -f sha="$TARGET" --jq .ref
+          test "$(gh api "repos/$REPO/git/ref/tags/v0.2.0" --jq .object.sha)" = "$TARGET"
+          gh release create v0.2.0 --repo "$REPO" --verify-tag --title "FGM Plate Vibration v0.2.0 — Nonlinear models and numerical reproducibility" --notes-file "$RUNNER_TEMP/release-v020.md" --latest
+          gh api "repos/$REPO/releases/tags/v0.2.0" | jq -e '.tag_name == "v0.2.0" and .draft == false and .prerelease == false'
+          test "$(gh api "repos/$REPO/git/ref/tags/v0.2.0" --jq .object.sha)" = "$TARGET"
+          echo "Published v0.2.0 at $TARGET"
