@@ -17,8 +17,7 @@ def test_mac_sign_and_shape():
 ])
 def test_recorded_mode_shapes(a,b,filename,sine,full):
     path=DATA/filename
-    if not path.is_file():
-        pytest.skip('Nodal Abaqus U3 data are not part of the current hosted snapshot')
+    assert path.is_file(), f'Required recorded dataset missing: {path}'
     result=solve(a,b,nmax=10,quadrature=48)
     stats=compare_to_ritz(path,result)
     assert stats['nodes']==1681
@@ -29,7 +28,6 @@ def test_recorded_mode_shapes(a,b,filename,sine,full):
 
 def test_export_node_count_80_by_80():
     path=DATA/'mode_11_n80.csv'
-    if not path.is_file():
-        pytest.skip('Nodal Abaqus U3 data are not part of the current hosted snapshot')
+    assert path.is_file(), f'Required recorded dataset missing: {path}'
     x,y,u=load_u3(path)
     assert len(x)==6561

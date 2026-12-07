@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — nonlinear reconstruction (2026-11-14)
+## 0.2.0 — December 2026 (Nonlinear models and numerical reproducibility)
 
 - Reconstructed analytical single-mode P/Q expressions from the 2018–2020 Mathematica source.
 - Added six source-coefficient regression cases and an undamped cubic time-response solver.
@@ -9,7 +9,10 @@
 - Derived an independent spatially graded variational von Kármán single-mode model with immovable in-plane edges and interior membrane relaxation.
 - Added reproducible 10×10 Ritz / 8×8 membrane benchmark data and regression tests.
 - Documented source-equation rotary-inertia and forcing-normalization consistency checks.
-- Analytical derivation checks, Mathematica re-execution and matched-restraint nonlinear finite-element comparison remain planned research tasks.
+- Strengthened input validation, modal geometry and Abaqus export integrity; verified all five retained nodal fields.
+- Added independent coefficient algebra, pressure projection and complete numerical regeneration, with 170 regression tests.
+- Expanded the technical research report and retained the October 2026 edition.
+- Native Mathematica re-execution and matched-restraint nonlinear finite-element verification remain outstanding.
 
 ## 0.1.0 — 2026-11-13
 

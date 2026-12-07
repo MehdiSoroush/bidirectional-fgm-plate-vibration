@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.linalg import solve
-from .material import Plate, properties
+from .material import Plate, properties, _positive_integer, _finite_gradation
 from .ritz import solve as solve_linear_ritz
 
 
@@ -50,7 +50,7 @@ def _transverse_coefficients(alpha,beta,plate,shape,nmax,quadrature):
     r=solve_linear_ritz(alpha,beta,nmax=nmax,quadrature=quadrature,plate=plate)
     center=sum(c*np.sin(m*np.pi/2)*np.sin(n*np.pi/2)
                for (m,n),c in zip(r.modes,r.coefficients))
-    if abs(center)<1e-14:
+    if abs(center)<=1e-14*np.max(np.abs(r.coefficients)):
         raise ValueError('Ritz bending mode has zero center displacement')
     return r.modes,r.coefficients/center
 
@@ -63,10 +63,10 @@ def spatial_nonlinear_coefficients(alpha,beta,*,plate=Plate(),
       [u_x + w_x^2/2, v_y + w_y^2/2, u_y+v_x+w_x*w_y].
     Membrane energy is minimized over an in-plane sine--sine Ritz space.
     """
-    if alpha<0 or beta<0 or inplane_terms<1 or transverse_terms<1 or quadrature<8:
-        raise ValueError('Invalid material, basis or quadrature parameter')
-    if not isinstance(inplane_terms,int) or not isinstance(transverse_terms,int):
-        raise ValueError('Basis sizes must be integers')
+    _finite_gradation(alpha, beta)
+    _positive_integer(inplane_terms, 'inplane_terms')
+    _positive_integer(transverse_terms, 'transverse_terms')
+    _positive_integer(quadrature, 'quadrature', max(8, inplane_terms, transverse_terms if mode_shape == 'ritz' else 1))
     modes,coeff=_transverse_coefficients(alpha,beta,plate,mode_shape,
                                          transverse_terms,quadrature)
     roots,weights=leggauss(quadrature)
@@ -92,7 +92,7 @@ def spatial_nonlinear_coefficients(alpha,beta,*,plate=Plate(),
     pressure_gain=np.sum(wt*phi)/mass
     D=E*plate.h**3/(12*(1-nu**2))
     bending=np.sum(D*wt*(pxx*pxx+pyy*pyy+2*nu*pxx*pyy+2*(1-nu)*pxy*pxy))
-    if mass<=0 or bending<=0:
+    if not np.isfinite(mass) or not np.isfinite(bending) or not np.isfinite(pressure_gain) or mass<=0 or bending<=0:
         raise ArithmeticError('Nonpositive mass or bending stiffness')
     g0=.5*px*px;g1=.5*py*py;g2=px*py
     A=E*plate.h/(1-nu**2)
@@ -116,7 +116,7 @@ def spatial_nonlinear_coefficients(alpha,beta,*,plate=Plate(),
            +Bxy@(KW*g2))
     inplane=solve(K,force,assume_a='pos',check_finite=True)
     C=C0-float(force@inplane)
-    if not 0<=C<=C0*(1+1e-10):
+    if not np.isfinite(C0) or not np.isfinite(C) or not 0<=C<=C0*(1+1e-10):
         raise ArithmeticError('Membrane relaxation violates energy bounds')
     if C<=0:
         raise ArithmeticError('Degenerate membrane model')

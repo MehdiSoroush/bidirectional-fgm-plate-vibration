@@ -36,13 +36,15 @@ The equal (1,5) and (5,1) frequencies provide a coordinate-exchange symmetry che
 
 ## Nodal U3 shape verification
 
-| Gradation | Single-sine MAC | Full Ritz 10 × 10 MAC |
-|---|---:|---:|
-| (0,0) | 0.99998717 | 0.99998717 |
-| (1,1) | 0.98689444 | 0.99998642 |
-| (1,5) | 0.99391837 | 0.99997379 |
+| Gradation (α, β) | Recorded mesh | Single-sine MAC | Full 10×10 Ritz MAC |
+|:--|--:|--:|--:|
+| (0,0) | 40×40 | 0.99998717 | 0.99998717 |
+| (1,1) | 40×40 | 0.98689444 | 0.99998642 |
+| (1,1) | 80×80 | 0.98687466 | 0.99998575 |
+| (1,5) | 40×40 | 0.99391837 | 0.99997379 |
+| (5,5) | 80×80 | 0.99852323 | 0.99996293 |
 
-The tabulated MAC values are calculated from the committed Abaqus U3 displacement CSVs and linear Ritz eigenvectors. Reproduce them using `python scripts/compare_fem.py`; the published datasets are evaluated by the automated regression tests.
+The five tabulated MAC values are calculated from the committed Abaqus U3 displacement CSVs and linear Ritz eigenvectors. The relative best-fit residuals of the enriched Ritz modes range from 0.3583% to 0.6088%. The recorded grids comprise 18,165 nodal samples, with complete structured meshes and zero normalized edge displacement. These checks do not constitute a new Abaqus eigenvalue extraction. Reproduce them using `python scripts/compare_fem.py`; the published datasets are evaluated by the automated regression tests.
 
 ## Scope of automated checks
 

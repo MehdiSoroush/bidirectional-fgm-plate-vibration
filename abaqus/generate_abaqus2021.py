@@ -1,13 +1,15 @@
 # -*- coding: ascii -*-
 """Write Abaqus 2021 S4R frequency input decks (Python 2.7 compatible).
 
-NOTE: This script only GENERATES input decks. Running an Abaqus job
-requires a licensed installation, and the model has not been executed here.
+The generated input decks specify linear modal analysis. Solver execution
+and verification require a licensed Abaqus installation.
 SI units; one material/section per element, based on centroid properties.
 """
 from __future__ import print_function
 import os
 import argparse
+import math
+from numbers import Integral
 
 A = 0.8
 B = 0.8
@@ -23,8 +25,10 @@ def node(i, j, n):
 
 
 def make(alpha, beta, n, h, outpath):
-    if min(n, h) <= 0 or n < 2 or alpha < 0 or beta < 0:
-        raise ValueError('Mesh, thickness and exponents must be valid')
+    if isinstance(n, bool) or not isinstance(n, Integral) or n < 2:
+        raise ValueError('Mesh n must be an integer >= 2')
+    if any(math.isnan(v) or math.isinf(v) for v in (alpha, beta, h)) or h <= 0 or alpha < 0 or beta < 0:
+        raise ValueError('Thickness and gradation exponents must be finite and valid')
     lines = ['*Heading',
              '** Al2O3/Al in-plane graded plate: alpha=%s beta=%s; mesh=%dx%d; thickness=%g m' % (alpha,beta,n,n,h),
              '** Element-centroid mixing; SI units; S4R linear eigenmodes',
@@ -56,8 +60,7 @@ def make(alpha, beta, n, h, outpath):
                           '*Density','%.12g' % rho,
                           '*Shell Section, elset=E%d, material=MAT%d' % (eid,eid),
                           '%.12g' % h])
-    # w=0 along edges; minimal in-plane pins to eliminate RB modes only.
-    # Linear modal restraints suppress rigid-body motion with minimal in-plane pins.
+    # Transverse edge restraint and minimal in-plane rigid-body constraints.
     lines.extend(['*Boundary','EDGE, 3, 3',
                   '%d, 1, 2' % node(0,0,n),
                   '%d, 2, 2' % node(n,0,n),

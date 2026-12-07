@@ -11,6 +11,7 @@ import sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+matplotlib.rcParams['svg.hashsalt'] = 'fgm-spatial'
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -26,9 +27,12 @@ def main():
     parser.add_argument('--transverse-terms',type=int,default=10)
     parser.add_argument('--inplane-terms',type=int,default=8)
     parser.add_argument('--quadrature',type=int,default=48)
+    parser.add_argument('--output',type=Path,default=ROOT/'data/reference/spatial_nonlinear_immovable.csv')
+    parser.add_argument('--figure-dir',type=Path,default=ROOT/'results/figures')
     args=parser.parse_args()
-    data_path=ROOT/'data/reference/spatial_nonlinear_immovable.csv'
-    fig_dir=ROOT/'results/figures'
+    data_path=args.output
+    data_path.parent.mkdir(parents=True,exist_ok=True)
+    fig_dir=args.figure_dir
     fig_dir.mkdir(parents=True,exist_ok=True)
     rows=[]
     for a,b in CASES:
@@ -63,15 +67,21 @@ def main():
     ax.grid(alpha=.25)
     fig.tight_layout()
     fig.savefig(fig_dir/'nonlinear_spatial_gradation.png',dpi=200)
-    fig.savefig(fig_dir/'nonlinear_spatial_gradation.svg')
+    fig.savefig(fig_dir/'nonlinear_spatial_gradation.svg',metadata={'Date':None})
     plt.close(fig)
     nvals=list(range(1,args.inplane_terms+1))
     qr=[]
+    convergence=[]
     for n in nvals:
         r=spatial_nonlinear_coefficients(1,1,mode_shape='ritz',
             transverse_terms=args.transverse_terms,
             inplane_terms=n,quadrature=args.quadrature)
         qr.append(r.cubic_coefficient/1e9)
+        convergence.append((n,r.cubic_coefficient,r.membrane_unrelaxed,r.membrane_relaxed,r.energy_relaxation_fraction))
+    with (fig_dir.parent/'nonlinear_inplane_convergence.csv').open('w',newline='',encoding='utf-8') as f:
+        writer=csv.writer(f)
+        writer.writerow(['inplane_terms','Q_m_minus2_s_minus2','C0_N_per_m3','C_N_per_m3','energy_relaxation_fraction'])
+        writer.writerows(convergence)
     fig,ax=plt.subplots(figsize=(8.0,4.6))
     ax.plot(nvals,qr,'o-')
     ax.set(xlabel='In-plane sine modes per direction',
@@ -80,7 +90,7 @@ def main():
     ax.grid(alpha=.25)
     fig.tight_layout()
     fig.savefig(fig_dir/'nonlinear_inplane_convergence.png',dpi=200)
-    fig.savefig(fig_dir/'nonlinear_inplane_convergence.svg')
+    fig.savefig(fig_dir/'nonlinear_inplane_convergence.svg',metadata={'Date':None})
     plt.close(fig)
     print('Wrote:',data_path)
     print('Figures in:',fig_dir)

@@ -2,11 +2,11 @@
 
 **Mehdi Soroush** · Computational Solid Mechanics and Structural Dynamics  
 **Research:** 2018–2020 · **Computational development and verification:** 2026  
-**Software:** v0.1 linear benchmark · v0.2 nonlinear development
+**Package:** v0.2.0 · linear and nonlinear reduced-order models
 
 ## Overview
 
-This project investigates the free and geometrically nonlinear vibration of in-plane bidirectionally functionally graded plates. Its analytical and computational framework combines nonlinear plate mechanics, Rayleigh–Ritz approximation, reduced-order modelling, numerical time integration, and finite-element verification.
+This project investigates the free and geometrically nonlinear vibration of in-plane bidirectionally functionally graded plates. Its analytical and computational framework combines nonlinear plate mechanics, Rayleigh–Ritz approximation, reduced-order modelling, numerical time integration, and comparison with recorded finite-element benchmarks.
 
 The 2018–2020 research established the nonlinear analytical formulation. The Python implementations, Abaqus postprocessing, reproducible benchmarks, and spatially resolved nonlinear extension were developed in 2026.
 
@@ -60,13 +60,15 @@ The homogeneous Abaqus transverse-bending frequency changes from **576.98 Hz** a
 
 ### Mode-shape correlation
 
-| Gradation | Single-sine MAC | Full 10×10 Ritz MAC |
-|:--|--:|--:|
-| (0,0) | 0.99998717 | 0.99998717 |
-| (1,1) | 0.98689444 | 0.99998642 |
-| (1,5) | 0.99391837 | 0.99997379 |
+| Gradation (α, β) | Recorded mesh | Single-sine MAC | Full 10×10 Ritz MAC |
+|:--|--:|--:|--:|
+| (0,0) | 40×40 | 0.99998717 | 0.99998717 |
+| (1,1) | 40×40 | 0.98689444 | 0.99998642 |
+| (1,1) | 80×80 | 0.98687466 | 0.99998575 |
+| (1,5) | 40×40 | 0.99391837 | 0.99997379 |
+| (5,5) | 80×80 | 0.99852323 | 0.99996293 |
 
-The correlations use the versioned Abaqus transverse-displacement datasets in **data/abaqus_u3/**. Enriching the Ritz basis substantially improves agreement for the graded plates.
+The correlations use all five recorded Abaqus transverse-displacement datasets in `data/abaqus_u3/` (18,165 nodal values). The enriched Ritz modes achieve higher nodal correlation than the single-sine approximation for the graded plates. MAC concerns the sampled U3 fields, not the complete shell eigenvectors or the accuracy of the natural frequencies.
 
 ![Modal-assurance comparison](results/figures/mac_enrichment.svg)
 
@@ -82,7 +84,9 @@ The analytical model is represented by the undamped cubic equation
 
 The Python implementation reproduces six recorded \(P,Q\) coefficient pairs. Numerical checks cover time integration, conservative mechanical energy, and the exact free-oscillator period integral. For the baseline square plate, the original area-averaged reduction yields \(Q/P=822.65625\,\mathrm{m}^{-2}\) across its gradation cases.
 
-![Nonlinear transient responses](results/figures/nonlinear_transient_reconstruction.svg)
+![Reduced oscillator transient responses](results/figures/nonlinear_transient_reconstruction.svg)
+
+The forcing amplitude is specified in acceleration units of the reduced equation. Its mapping to physical pressure in the historical model is unresolved. The uniform-pressure projection and independent algebraic identities are given in [the equation-consistency analysis](docs/source_equation_consistency.md).
 
 [Analytical coefficients and notebook correspondence](docs/nonlinear_source_audit.md) · [Reduced oscillator formulation](docs/nonlinear_model.md)
 
@@ -117,17 +121,19 @@ The modern numerical code requires **Python 3.10+**. New Abaqus solver runs requ
 
 ~~~bash
 python -m venv .venv
-python -m pip install -e '.[test]'
+# POSIX shells: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 python -m pytest -q
 
 python scripts/run_ritz.py
-python scripts/compare_fem.py
+python scripts/compare_fem.py --output results/abaqus_modal_comparison.csv
 python scripts/make_figures.py
 python scripts/reproduce_nonlinear_transients.py
 python scripts/sweep_spatial_nonlinear.py
 ~~~
 
-On Windows, activate the environment using **.venv\Scripts\Activate.ps1**. See [Abaqus instructions](abaqus/README.md) for the Python 2.7-compatible model generator and displacement exporter.
+Activate the virtual environment before installing dependencies. See [Abaqus instructions](abaqus/README.md) for the Python 2.7-compatible model generator and displacement exporter.
 
 ## Verification and limitations
 
@@ -138,7 +144,7 @@ On Windows, activate the environment using **.venv\Scripts\Activate.ps1**. See [
 | Analytical cubic oscillator | Six source-coefficient regressions, numerical transient integration, period integral, and energy conservation |
 | Spatial nonlinear plate reduction | Variational formulation, membrane condensation, convergence, symmetry, and scaling checks |
 
-The recorded Abaqus benchmarks concern **linear free vibration**. The nonlinear plate results are based on reduced-order models; a matched-boundary-condition geometrically nonlinear Abaqus comparison is the next verification stage. The project is analytical and computational and does not contain experimental data. The forcing coefficient in the 2018–2020 oscillator is retained in its numerical normalization pending a physical load-projection comparison.
+The recorded Abaqus benchmarks concern **linear free vibration**. The nonlinear plate results are based on reduced-order models; independent geometrically nonlinear FE verification with matched in-plane restraints remains outstanding. The project is analytical and computational and does not contain experimental data. The historical forcing coefficient is retained in its numerical normalization; the independently derived uniform-pressure projection does not establish the archived load definition.
 
 [Linear verification](docs/verification.md) · [Research provenance](docs/provenance.md) · [Roadmap](ROADMAP.md)
 
@@ -156,7 +162,7 @@ docs/                Mathematical formulations and technical report
 .github/workflows/   Continuous integration on Python 3.11 and 3.12
 ~~~
 
-The [independent technical research report](docs/FGM_Independent_Technical_Research_Report.pdf) documents the analytical study and linear verification. The additional 2026 spatially graded nonlinear reduction is documented separately.
+The [technical research report (PDF)](docs/FGM_Independent_Technical_Research_Report.pdf) and [report source](docs/TECHNICAL_REPORT.md) cover the historical analytical study, linear benchmarks and nonlinear reductions. The [October 2026 archival edition](docs/archive/FGM_Independent_Technical_Research_Report_2026-10.pdf) is retained. The [integrated verification record](docs/INTEGRATED_VERIFICATION.md) documents reproducibility. Use the pinned constraints for exact-environment regeneration; the report can be rebuilt with `python scripts/build_technical_report.py` (Pandoc, XeLaTeX and PyMuPDF).
 
 ## Citation and license
 
